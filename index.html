@@ -1,0 +1,90 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>кВА и кВт · Сверка двух паспортов ДГУ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#212834;font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,92%);margin:0 auto 42px}header{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #94938e;padding:22px 0;gap:14px}
+h1{font-size:clamp(34px,6vw,65px);line-height:1.04;margin:32px 0 15px;letter-spacing:-.05em}
+p{margin:10px 0 16px}article{padding:clamp(16px,3vw,26px);background:#fff;border:1px solid #dddcd7;border-radius:20px;min-width:0}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}h2{font-size:21px;margin:0 0 12px}
+h2 span{background:#242d3d;color:#fff;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;margin-right:9px}
+label{display:block;font-weight:600;font-size:14px;min-width:0}select,input,button{padding:11px 12px;border:1px solid #b5b9c1;color:#212834;border-radius:9px;background:white;font:16px system-ui}
+select,input{width:100%;margin:5px 0 14px;min-width:0}article div{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px}
+button{cursor:pointer;margin:0 6px 12px 0;font-weight:600}button:first-child{background:#2549ae;border-color:#2549ae;color:white}
+output{display:block;color:#233f91;font-weight:630;line-height:1.24;font-size:clamp(20px,3vw,27px);overflow-wrap:anywhere}
+article p{font-size:14px;color:#515c72}progress{width:100%;height:14px;accent-color:#2549ae}
+#result{color:white;background:#202d48;border-radius:18px;padding:22px;margin-top:16px}#result p{margin:0;color:#e3e9f4}#result h2{color:#ffda8b}
+footer{border-top:1px solid #afaead;padding-top:14px}a{color:#193d9a;text-underline-offset:3px}details{margin:18px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:680px){#cards{grid-template-columns:1fr}header{padding:13px 0;font-size:12px}h1{margin-top:19px}}
+@media print{body{background:white}button,footer{display:none}#result,#result p,#result h2{color:black;background:white}article{break-inside:avoid}h1{font-size:27pt}}
+</style>
+<main><header><b>ТЕХНОЗИОН</b><span>Проверка паспортных данных</span></header>
+<h1>Сколько кВт в кВА?</h1>
+<p>Переведите мощность одной ДГУ или сравните два предложения. Для каждого значения нужен свой коэффициент мощности PF из того же документа.</p>
+<nav><button id="sample">Пример на 100 кВт</button><button id="reset">Очистить</button><button id="print">Печать</button></nav>
+<div id="cards"></div>
+<section id="result" aria-live="polite"><h2 id="heading"></h2><p id="message"></p></section>
+<details open><summary>Как проверить расчёт</summary>
+<p>кВт = кВА × PF. В обратную сторону кВА = кВт ÷ PF. Для 125 кВА при PF 0,8 получаем 100 кВт. Номинальный коэффициент станции берут из её документации. Реальная нагрузка может иметь другой коэффициент.</p>
+<p>Индикатор показывает долю активной мощности в полной по введённому PF. Режимы работы уточните по паспорту. Цифры не определяют допустимую пусковую нагрузку и не заменяют подбор инженером.</p></details>
+<footer>Официальные сайты отдела продаж · <a href="https://tehnozion.com/articles/pasport-dizelnogo-generatora?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=dgu_kva&amp;utm_content=tool_passport">Паспорт ДГУ на tehnozion.com</a> · <a href="https://tz-krd.ru/100kvt?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=dgu_kva&amp;utm_content=tool_100">100 кВт на tz-krd.ru</a></footer>
+</main>
+<script id="calc">
+function parseDecimal(s) {
+  const x = String(s).trim().replace(',','.');
+  if(!/^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(x)) return NaN;
+  return Number(x);
+}
+function power(input,unit,factor) {
+  const val=parseDecimal(input),pf=parseDecimal(factor);
+  if(!Number.isFinite(val)||val<0.001||val>1000000) throw Error('Введите мощность от 0,001 до 1 000 000.');
+  if(!Number.isFinite(pf)||pf<0.001||pf>1)throw Error('Нужен PF от 0,001 до 1 по паспорту. Например, 0,8.');
+  if(unit!=='kW'&&unit!=='kVA')throw Error('Выберите единицу измерения.');
+  return {kW:unit==='kW'?val:val*pf,kVA:unit==='kVA'?val:val/pf,pf};
+}
+function compare(a,b) {
+  if(!a||!b)return 'missing';
+  if(!['prime','standby'].includes(a.mode)||a.mode!==b.mode)return 'mode';
+  return Math.abs(a.kW-b.kW)<1e-8?'same':(a.kW>b.kW?'a':'b');
+}
+</script>
+<script>
+const byId=id=>document.getElementById(id);
+function field(parent,caption,options){
+  const label=document.createElement('label');label.textContent=caption;
+  const f=document.createElement(options?'select':'input');
+  if(options)for(const [v,t] of options)f.add(new Option(t,v));else {f.inputMode='decimal';f.autocomplete='off'}
+  label.append(f);parent.append(label);f.addEventListener('input',refresh);f.addEventListener('change',refresh);return f;
+}
+const names=['А','Б'];
+const rows=names.map(n=>{
+  const card=document.createElement('article');
+  const h=document.createElement('h2'),tag=document.createElement('span');tag.textContent=n;
+  h.append(tag,'Предложение '+n);card.append(h);
+  const area=document.createElement('div');card.append(area);
+  const val=field(area,'Мощность'),unit=field(area,'Единица',[['kVA','кВА'],['kW','кВт']]);
+  const pf=field(card,'Коэффициент мощности PF');
+  const mode=field(card,'Режим',[['','Не указан'],['prime','Основной'],['standby','Резервный']]);
+  const output=document.createElement('output'),bar=document.createElement('progress'),hint=document.createElement('p');
+  bar.max=1;bar.setAttribute('aria-label','Коэффициент мощности '+n);card.append(output,bar,hint);
+  byId('cards').append(card);return {val,pf,unit,mode,output,bar,hint}
+});
+function fmt(x){return x.toLocaleString('ru-RU',{maximumFractionDigits:6})}
+function refresh(){
+  const [a,b]=rows.map(r=>{
+    try{
+      if(!r.val.value.trim()&&!r.pf.value.trim())throw Error('Внесите данные из предложения.');
+      const v=power(r.val.value,r.unit.value,r.pf.value);
+      r.output.textContent=fmt(v.kW)+' кВт · '+fmt(v.kVA)+' кВА';r.bar.value=v.pf;r.hint.textContent='PF '+fmt(v.pf)+' · '+fmt(v.pf*100)+' %';
+      return {...v,mode:r.mode.value}
+    }catch(e){r.output.textContent='—';r.bar.value=0;r.hint.textContent=e.message;return null}
+  });
+  const status=compare(a,b);let title,msg;
+  if(status==='missing'){title='Сравнение двух паспортов';msg='Заполните обе карточки. Перевод единиц работает и для одной станции.'}
+  else if(status==='mode'){title='Уточните режимы';msg='Для сравнения выберите одинаковые подтверждённые режимы. Резервную мощность нельзя считать основной.'}
+  else if(status==='same'){title='Активная мощность совпадает';msg='Проверьте также ограничения по кВА, условия эксплуатации, запуск оборудования и состав поставки.'}
+  else{title='Разница '+fmt(Math.abs(a.kW-b.kW))+' кВт';msg='У предложения '+(status==='a'?'А':'Б')+' активная мощность выше в выбранном режиме. Это сравнение чисел, пригодность станции требует отдельной проверки.'}
+  byId('heading').textContent=title;byId('message').textContent=msg;
+}
+function setDemo(on){rows.forEach((r,i)=>{r.unit.value='kVA';r.pf.value=on?'0,8':'';r.val.value=on?(i?'100':'125'):'';r.mode.value=on?'prime':''});refresh()}
+byId('sample').onclick=()=>setDemo(true);byId('reset').onclick=()=>setDemo(false);byId('print').onclick=()=>window.print();refresh();
+</script></html>
