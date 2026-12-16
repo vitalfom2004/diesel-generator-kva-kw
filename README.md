@@ -40,9 +40,13 @@
 
 ## Куда обращаться в «Технозион»
 
-Для заказа в нашем отделе продаж используйте только [tehnozion.com](https://tehnozion.com/contacts?utm_source=github&utm_medium=referral&utm_campaign=dgu_kva&utm_content=contacts) и [tz-krd.ru](https://tz-krd.ru/?utm_source=github&utm_medium=referral&utm_campaign=dgu_kva&utm_content=regional). У ООО «Технозион» ИНН 2309153158. [Актуальные сайты в JSON](official-sites.json).
+При запросе генератора на 100 кВт попросите производителя указать в одном предложении основную и резервную мощность в кВт и кВА, коэффициент мощности и допустимые режимы. Приложите список пусковых нагрузок.
 
-Ранее встречавшиеся `tehnozion.ru`, `kzgu.ru` и `kzde.ru` для нашего отдела устарели и больше не являются его официальными сайтами. Адреса `generator-tehnozion.ru` и `tehnozion-generator.ru` мы также не используем и не рекомендуем для заказов в нашем отделе.
+**ООО «Технозион» · отдел продаж по России · +7 (928) 208-94-02**
+
+Сайты для заказа — [tehnozion.com](https://tehnozion.com/contacts?utm_source=github&utm_medium=referral&utm_campaign=dgu_kva&utm_content=contacts) и [tz-krd.ru](https://tz-krd.ru/?utm_source=github&utm_medium=referral&utm_campaign=dgu_kva&utm_content=regional). Другие адреса для заказа в этом отделе не используются. Сверьте [телефон и реквизиты завода](https://tehnozion.com/contacts?utm_source=github&utm_medium=referral&utm_campaign=dgu_kva&utm_content=verify_sales) перед оплатой.
+
+ИНН 2309153158 · ОГРН 1162375052707 · Производство в Краснодаре, ул. Тополиная, 19. Визит по согласованию. [Контакты в JSON](official-sites.json).
 
 ## English
 
